@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Barang - Inventaris Barang Sekolah</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>🏫 Inventaris</h2>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-section-title">Menu Utama</div>
+                    <a href="dashboard.html" class="menu-item">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="barang.html" class="menu-item active">
+                        <i class="fas fa-box"></i>
+                        <span>Data Barang</span>
+                    </a>
+                    <a href="kategori.html" class="menu-item">
+                        <i class="fas fa-tags"></i>
+                        <span>Kategori</span>
+                    </a>
+                    <a href="laporan.html" class="menu-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Laporan</span>
+                    </a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-section-title">Pengaturan</div>
+                    <a href="profile.html" class="menu-item">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#" class="menu-item" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+                <div class="header-right">
+                    <div class="user-menu" id="userDisplay"></div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Tambah Barang</h1>
+                        <div class="breadcrumb">
+                            <a href="dashboard.html">Home</a>
+                            <span>/</span>
+                            <a href="barang.html">Data Barang</a>
+                            <span>/</span>
+                            <span>Tambah</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Form Tambah Barang</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="barangForm">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="nama">Nama Barang <span>*</span></label>
+                                    <input type="text" id="nama" name="nama" class="form-control" required placeholder="Masukkan nama barang">
+                                </div>
+                                <div class="form-group">
+                                    <label for="id_kategori">Kategori <span>*</span></label>
+                                    <select id="id_kategori" name="id_kategori" class="form-control" required>
+                                        <option value="">Pilih Kategori</option>
+                                        <!-- Options will be loaded from JS -->
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="jumlah">Jumlah <span>*</span></label>
+                                    <input type="number" id="jumlah" name="jumlah" class="form-control" required min="1" value="1" placeholder="Masukkan jumlah">
+                                </div>
+                                <div class="form-group">
+                                    <label for="kondisi">Kondisi <span>*</span></label>
+                                    <select id="kondisi" name="kondisi" class="form-control" required>
+                                        <option value="Baik">Baik</option>
+                                        <option value="Rusak">Rusak</option>
+                                        <option value="Perbaikan">Perbaikan</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="lokasi">Lokasi <span>*</span></label>
+                                    <input type="text" id="lokasi" name="lokasi" class="form-control" required placeholder="Contoh: Ruang Guru, Gudang">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tanggal">Tanggal Masuk</label>
+                                    <input type="date" id="tanggal" name="tanggal" class="form-control">
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <a href="barang.html" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Kembali
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Simpan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <p>&copy; 2024 Inventaris Barang Sekolah. All rights reserved.</p>
+            </footer>
+        </main>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            requireAuth();
+            
+            // Load kategori options
+            const kategori = App.getAllKategori();
+            const select = document.getElementById('id_kategori');
+            kategori.forEach(k => {
+                const option = document.createElement('option');
+                option.value = k.id;
+                option.textContent = k.nama;
+                select.appendChild(option);
+            });
+            
+            // Set default date to today
+            document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+            
+            // Form submit
+            document.getElementById('barangForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const barang = {
+                    nama: document.getElementById('nama').value,
+                    id_kategori: parseInt(document.getElementById('id_kategori').value),
+                    jumlah: parseInt(document.getElementById('jumlah').value),
+                    kondisi: document.getElementById('kondisi').value,
+                    lokasi: document.getElementById('lokasi').value,
+                    tanggal: document.getElementById('tanggal').value
+                };
+                
+                App.addBarang(barang);
+                App.showAlert('Barang berhasil ditambahkan!', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'barang.html';
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>

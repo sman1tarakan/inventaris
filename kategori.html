@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kategori - Inventaris Barang Sekolah</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>🏫 Inventaris</h2>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-section-title">Menu Utama</div>
+                    <a href="dashboard.html" class="menu-item">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="barang.html" class="menu-item">
+                        <i class="fas fa-box"></i>
+                        <span>Data Barang</span>
+                    </a>
+                    <a href="kategori.html" class="menu-item active">
+                        <i class="fas fa-tags"></i>
+                        <span>Kategori</span>
+                    </a>
+                    <a href="laporan.html" class="menu-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Laporan</span>
+                    </a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-section-title">Pengaturan</div>
+                    <a href="profile.html" class="menu-item">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#" class="menu-item" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Pencarian..." id="searchInput">
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    <div class="user-menu" id="userDisplay"></div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Kategori</h1>
+                        <div class="breadcrumb">
+                            <a href="dashboard.html">Home</a>
+                            <span>/</span>
+                            <span>Kategori</span>
+                        </div>
+                    </div>
+                    <a href="kategori-tambah.html" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Tambah Kategori
+                    </a>
+                </div>
+
+                <!-- Data Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Daftar Kategori</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Table Controls -->
+                        <div class="table-controls">
+                            <div class="search-input">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Cari kategori..." id="tableSearch">
+                            </div>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Kategori</th>
+                                        <th>Deskripsi</th>
+                                        <th>Jumlah Barang</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kategoriTable">
+                                    <!-- Data akan di-load dari JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <p>&copy; 2024 Inventaris Barang Sekolah. All rights reserved.</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal">
+            <div class="modal-body modal-confirm">
+                <div class="icon">
+                    <i class="fas fa-trash-alt"></i>
+                </div>
+                <h3 id="confirmTitle">Hapus Kategori</h3>
+                <p id="confirmMessage">Apakah Anda yakin ingin menghapus kategori ini?</p>
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                    <button class="btn btn-secondary" id="confirmNo">Batal</button>
+                    <button class="btn btn-danger" id="confirmYes" style="background: var(--danger-color); color: white;">Ya, Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        let filteredKategori = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            requireAuth();
+            loadKategori();
+        });
+
+        function loadKategori() {
+            filteredKategori = App.getAllKategori();
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('kategoriTable');
+            const barang = App.getAllBarang();
+            
+            tbody.innerHTML = '';
+            
+            if (filteredKategori.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">Tidak ada data</td></tr>';
+                return;
+            }
+            
+            filteredKategori.forEach((k, index) => {
+                const jumlahBarang = barang.filter(b => b.id_kategori === k.id).length;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="table-number">${index + 1}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="width: 12px; height: 12px; border-radius: 50%; background: ${k.warna || '#3b82f6'};"></span>
+                            <strong>${k.nama}</strong>
+                        </div>
+                    </td>
+                    <td>${k.deskripsi || '-'}</td>
+                    <td><span class="status-badge ${jumlahBarang > 0 ? 'normal' : 'low'}">${jumlahBarang} barang</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="kategori-edit.html?id=${k.id}" class="btn btn-edit" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button class="btn btn-delete" onclick="confirmDeleteKategori(${k.id})" title="Hapus" ${jumlahBarang > 0 ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function confirmDeleteKategori(id) {
+            const kategori = App.getKategoriById(id);
+            const barang = App.getAllBarang();
+            const jumlahBarang = barang.filter(b => b.id_kategori === id).length;
+            
+            if (jumlahBarang > 0) {
+                App.showAlert('Kategori ini masih digunakan oleh barang!', 'error');
+                return;
+            }
+            
+            App.confirmDelete(
+                'Hapus Kategori',
+                `Apakah Anda yakin ingin menghapus "${kategori.nama}"?`,
+                () => {
+                    App.deleteKategori(id);
+                    loadKategori();
+                    App.showAlert('Kategori berhasil dihapus!', 'success');
+                }
+            );
+        }
+
+        // Search functionality
+        document.getElementById('tableSearch').addEventListener('keyup', function(e) {
+            const query = e.target.value.toLowerCase();
+            filteredKategori = App.getAllKategori().filter(k => 
+                k.nama.toLowerCase().includes(query) ||
+                (k.deskripsi && k.deskripsi.toLowerCase().includes(query))
+            );
+            renderTable();
+        });
+
+        // Header search
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('tableSearch').value = this.value;
+                document.getElementById('tableSearch').dispatchEvent(new Event('keyup'));
+            }
+        });
+    </script>
+</body>
+</html>

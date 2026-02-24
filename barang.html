@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Barang - Inventaris Barang Sekolah</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>🏫 Inventaris</h2>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-section-title">Menu Utama</div>
+                    <a href="dashboard.html" class="menu-item">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="barang.html" class="menu-item active">
+                        <i class="fas fa-box"></i>
+                        <span>Data Barang</span>
+                    </a>
+                    <a href="kategori.html" class="menu-item">
+                        <i class="fas fa-tags"></i>
+                        <span>Kategori</span>
+                    </a>
+                    <a href="laporan.html" class="menu-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Laporan</span>
+                    </a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-section-title">Pengaturan</div>
+                    <a href="profile.html" class="menu-item">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#" class="menu-item" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Pencarian..." id="searchInput">
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    <div class="user-menu" id="userDisplay">
+                        <!-- User info akan di-load dari JS -->
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Data Barang</h1>
+                        <div class="breadcrumb">
+                            <a href="dashboard.html">Home</a>
+                            <span>/</span>
+                            <span>Data Barang</span>
+                        </div>
+                    </div>
+                    <a href="barang-tambah.html" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Tambah Barang
+                    </a>
+                </div>
+
+                <!-- Alert Container -->
+                <div id="alertContainer"></div>
+
+                <!-- Data Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Daftar Barang</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Table Controls -->
+                        <div class="table-controls">
+                            <div class="search-input">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Cari barang..." id="tableSearch">
+                            </div>
+                            <div class="filter-group">
+                                <select id="kategoriFilter" class="form-control">
+                                    <option value="">Semua Kategori</option>
+                                    <!-- Kategori options akan di-load dari JS -->
+                                </select>
+                                <select id="kondisiFilter" class="form-control">
+                                    <option value="">Semua Kondisi</option>
+                                    <option value="Baik">Baik</option>
+                                    <option value="Rusak">Rusak</option>
+                                    <option value="Perbaikan">Perbaikan</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Kode</th>
+                                        <th>Nama Barang</th>
+                                        <th>Kategori</th>
+                                        <th>Jumlah</th>
+                                        <th>Kondisi</th>
+                                        <th>Lokasi</th>
+                                        <th>Tanggal</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="barangTable">
+                                    <!-- Data akan di-load dari JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="pagination">
+                            <div class="pagination-info" id="paginationInfo">
+                                Menampilkan 1-10 dari 100 data
+                            </div>
+                            <div class="pagination-buttons" id="paginationButtons">
+                                <!-- Pagination buttons -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <p>&copy; 2024 Inventaris Barang Sekolah. All rights reserved.</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal">
+            <div class="modal-body modal-confirm">
+                <div class="icon">
+                    <i class="fas fa-trash-alt"></i>
+                </div>
+                <h3 id="confirmTitle">Hapus Barang</h3>
+                <p id="confirmMessage">Apakah Anda yakin ingin menghapus barang ini?</p>
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                    <button class="btn btn-secondary" id="confirmNo">Batal</button>
+                    <button class="btn btn-danger" id="confirmYes" style="background: var(--danger-color); color: white;">Ya, Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Pagination variables
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let filteredBarang = [];
+
+        // Load page
+        document.addEventListener('DOMContentLoaded', function() {
+            requireAuth();
+            loadKategoriOptions();
+            loadBarang();
+            
+            // Check for search query
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchQuery = urlParams.get('search');
+            if (searchQuery) {
+                document.getElementById('tableSearch').value = searchQuery;
+                searchBarang();
+            }
+        });
+
+        // Load kategori options
+        function loadKategoriOptions() {
+            const kategori = App.getAllKategori();
+            const select = document.getElementById('kategoriFilter');
+            kategori.forEach(k => {
+                const option = document.createElement('option');
+                option.value = k.id;
+                option.textContent = k.nama;
+                select.appendChild(option);
+            });
+        }
+
+        // Load all barang
+        function loadBarang() {
+            filteredBarang = App.getAllBarang();
+            renderTable();
+        }
+
+        // Search barang
+        function searchBarang() {
+            const query = document.getElementById('tableSearch').value;
+            const kategoriId = document.getElementById('kategoriFilter').value;
+            const kondisi = document.getElementById('kondisiFilter').value;
+            
+            filteredBarang = App.getAllBarang();
+            
+            // Filter by search
+            if (query) {
+                filteredBarang = filteredBarang.filter(b => 
+                    b.nama.toLowerCase().includes(query.toLowerCase()) ||
+                    b.kode.toLowerCase().includes(query.toLowerCase()) ||
+                    b.lokasi.toLowerCase().includes(query.toLowerCase())
+                );
+            }
+            
+            // Filter by kategori
+            if (kategoriId) {
+                filteredBarang = filteredBarang.filter(b => 
+                    b.id_kategori === parseInt(kategoriId)
+                );
+            }
+            
+            // Filter by kondisi
+            if (kondisi) {
+                filteredBarang = filteredBarang.filter(b => 
+                    b.kondisi === kondisi
+                );
+            }
+            
+            currentPage = 1;
+            renderTable();
+        }
+
+        // Render table
+        function renderTable() {
+            const tbody = document.getElementById('barangTable');
+            const kategori = App.getAllKategori();
+            
+            // Calculate pagination
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const paginatedData = filteredBarang.slice(start, end);
+            
+            // Clear table
+            tbody.innerHTML = '';
+            
+            if (paginatedData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="text-center">Tidak ada data</td></tr>';
+                return;
+            }
+            
+            // Render rows
+            paginatedData.forEach((b, index) => {
+                const kategoriNama = kategori.find(k => k.id === b.id_kategori)?.nama || '-';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="table-number">${start + index + 1}</td>
+                    <td><strong>${b.kode}</strong></td>
+                    <td>${b.nama}</td>
+                    <td>${kategoriNama}</td>
+                    <td>${b.jumlah}</td>
+                    <td><span class="status-badge ${b.kondisi === 'Baik' ? 'active' : b.kondisi === 'Rusak' ? 'inactive' : 'low'}">${b.kondisi}</span></td>
+                    <td>${b.lokasi}</td>
+                    <td>${App.formatDate(b.tanggal)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="barang-edit.html?id=${b.id}" class="btn btn-edit" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button class="btn btn-delete" onclick="confirmDeleteBarang(${b.id})" title="Hapus">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Update pagination info
+            const totalItems = filteredBarang.length;
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const from = totalItems > 0 ? start + 1 : 0;
+            const to = Math.min(end, totalItems);
+            document.getElementById('paginationInfo').textContent = 
+                `Menampilkan ${from}-${to} dari ${totalItems} data`;
+            
+            // Render pagination buttons
+            renderPagination(totalPages);
+        }
+
+        // Render pagination buttons
+        function renderPagination(totalPages) {
+            const container = document.getElementById('paginationButtons');
+            container.innerHTML = '';
+            
+            if (totalPages <= 1) return;
+            
+            // Previous button
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'pagination-btn';
+            prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => {
+                currentPage--;
+                renderTable();
+            };
+            container.appendChild(prevBtn);
+            
+            // Numbered buttons
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    const btn = document.createElement('button');
+                    btn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+                    btn.textContent = i;
+                    btn.onclick = () => {
+                        currentPage = i;
+                        renderTable();
+                    };
+                    container.appendChild(btn);
+                } else if (i === currentPage - 2 || i === currentPage + 2) {
+                    const dots = document.createElement('span');
+                    dots.textContent = '...';
+                    dots.style.padding = '0 8px';
+                    container.appendChild(dots);
+                }
+            }
+            
+            // Next button
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'pagination-btn';
+            nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.onclick = () => {
+                currentPage++;
+                renderTable();
+            };
+            container.appendChild(nextBtn);
+        }
+
+        // Confirm delete barang
+        function confirmDeleteBarang(id) {
+            const barang = App.getBarangById(id);
+            App.confirmDelete(
+                'Hapus Barang',
+                `Apakah Anda yakin ingin menghapus "${barang.nama}"?`,
+                () => {
+                    App.deleteBarang(id);
+                    loadBarang();
+                    App.showAlert('Barang berhasil dihapus!', 'success');
+                }
+            );
+        }
+
+        // Event listeners
+        document.getElementById('tableSearch').addEventListener('keyup', searchBarang);
+        document.getElementById('kategoriFilter').addEventListener('change', searchBarang);
+        document.getElementById('kondisiFilter').addEventListener('change', searchBarang);
+        
+        // Header search
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                const query = this.value;
+                if (query) {
+                    document.getElementById('tableSearch').value = query;
+                    searchBarang();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

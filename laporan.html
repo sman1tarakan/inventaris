@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan - Inventaris Barang Sekolah</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>🏫 Inventaris</h2>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-section-title">Menu Utama</div>
+                    <a href="dashboard.html" class="menu-item">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="barang.html" class="menu-item">
+                        <i class="fas fa-box"></i>
+                        <span>Data Barang</span>
+                    </a>
+                    <a href="kategori.html" class="menu-item">
+                        <i class="fas fa-tags"></i>
+                        <span>Kategori</span>
+                    </a>
+                    <a href="laporan.html" class="menu-item active">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Laporan</span>
+                    </a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-section-title">Pengaturan</div>
+                    <a href="profile.html" class="menu-item">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#" class="menu-item" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+                <div class="header-right">
+                    <div class="user-menu" id="userDisplay"></div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Laporan & Statistik</h1>
+                        <div class="breadcrumb">
+                            <a href="dashboard.html">Home</a>
+                            <span>/</span>
+                            <span>Laporan</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print Laporan
+                    </button>
+                </div>
+
+                <!-- Stats Summary -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="icon blue">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <h3 id="totalBarang">0</h3>
+                        <p>Total Stok</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon green">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <h3 id="totalJenis">0</h3>
+                        <p>Jenis Barang</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon orange">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <h3 id="totalKategori">0</h3>
+                        <p>Kategori</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon red">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h3 id="barangBaik">0</h3>
+                        <p>Kondisi Baik</p>
+                    </div>
+                </div>
+
+                <!-- Laporan Cards -->
+                <div class="form-grid">
+                    <!-- By Kategori -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Barang per Kategori</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="kategoriChart">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- By Kondisi -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Kondisi Barang</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="kondisiChart">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Stock Alert -->
+                <div class="card mt-3" id="lowStockSection" style="display: none;">
+                    <div class="card-header">
+                        <h3 style="color: var(--danger-color);">
+                            <i class="fas fa-exclamation-triangle"></i> Peringatan Stok Rendah
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Kode</th>
+                                        <th>Nama</th>
+                                        <th>Kategori</th>
+                                        <th>Jumlah</th>
+                                        <th>Lokasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lowStockTable">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- All Items Table -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h3>Daftar Lengkap Barang</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-controls">
+                            <div class="search-input">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Cari..." id="tableSearch">
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Kode</th>
+                                        <th>Nama</th>
+                                        <th>Kategori</th>
+                                        <th>Jumlah</th>
+                                        <th>Kondisi</th>
+                                        <th>Lokasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allBarangTable">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <p>&copy; 2024 Inventaris Barang Sekolah. All rights reserved.</p>
+            </footer>
+        </main>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            requireAuth();
+            loadLaporan();
+        });
+
+        function loadLaporan() {
+            const stats = App.getStats();
+            const barang = App.getAllBarang();
+            const kategori = App.getAllKategori();
+            
+            // Update stats
+            document.getElementById('totalBarang').textContent = stats.totalBarang;
+            document.getElementById('totalJenis').textContent = stats.totalJenis;
+            document.getElementById('totalKategori').textContent = stats.totalKategori;
+            document.getElementById('barangBaik').textContent = stats.barangBaik;
+
+            // Kategori Chart
+            const kategoriData = App.getBarangByKategori();
+            const kategoriContainer = document.getElementById('kategoriChart');
+            let maxJumlah = Math.max(...kategoriData.map(k => k.jumlah));
+            if (maxJumlah === 0) maxJumlah = 1;
+            
+            kategoriContainer.innerHTML = kategoriData.map(k => `
+                <div style="margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>${k.kategori}</span>
+                        <strong>${k.jumlah}</strong>
+                    </div>
+                    <div style="background: #e2e8f0; border-radius: 10px; height: 20px; overflow: hidden;">
+                        <div style="background: ${k.warna}; height: 100%; width: ${(k.jumlah / maxJumlah) * 100}%; border-radius: 10px; transition: width 0.3s;"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Kondisi Chart
+            const kondisiCounts = {
+                'Baik': barang.filter(b => b.kondisi === 'Baik').length,
+                'Rusak': barang.filter(b => b.kondisi === 'Rusak').length,
+                'Perbaikan': barang.filter(b => b.kondisi === 'Perbaikan').length
+            };
+            
+            const kondisiContainer = document.getElementById('kondisiChart');
+            const totalKondisi = Object.values(kondisiCounts).reduce((a, b) => a + b, 0) || 1;
+            
+            kondisiContainer.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span><span style="display: inline-block; width: 12px; height: 12px; background: #10b981; border-radius: 50%; margin-right: 8px;"></span>Baik</span>
+                            <strong>${kondisiCounts.Baik}</strong>
+                        </div>
+                        <div style="background: #e2e8f0; border-radius: 10px; height: 20px; overflow: hidden;">
+                            <div style="background: #10b981; height: 100%; width: ${(kondisiCounts.Baik / totalKondisi) * 100}%; border-radius: 10px;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span><span style="display: inline-block; width: 12px; height: 12px; background: #ef4444; border-radius: 50%; margin-right: 8px;"></span>Rusak</span>
+                            <strong>${kondisiCounts.Rusak}</strong>
+                        </div>
+                        <div style="background: #e2e8f0; border-radius: 10px; height: 20px; overflow: hidden;">
+                            <div style="background: #ef4444; height: 100%; width: ${(kondisiCounts.Rusak / totalKondisi) * 100}%; border-radius: 10px;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span><span style="display: inline-block; width: 12px; height: 12px; background: #f59e0b; border-radius: 50%; margin-right: 8px;"></span>Perbaikan</span>
+                            <strong>${kondisiCounts.Perbaikan}</strong>
+                        </div>
+                        <div style="background: #e2e8f0; border-radius: 10px; height: 20px; overflow: hidden;">
+                            <div style="background: #f59e0b; height: 100%; width: ${(kondisiCounts.Perbaikan / totalKondisi) * 100}%; border-radius: 10px;"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Low Stock
+            const lowStock = App.getLowStockBarang(10);
+            if (lowStock.length > 0) {
+                document.getElementById('lowStockSection').style.display = 'block';
+                const lowStockTable = document.getElementById('lowStockTable');
+                lowStock.forEach(b => {
+                    const kategoriNama = kategori.find(k => k.id === b.id_kategori)?.nama || '-';
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${b.kode}</strong></td>
+                        <td>${b.nama}</td>
+                        <td>${kategoriNama}</td>
+                        <td><span style="color: var(--danger-color); font-weight: bold;">${b.jumlah}</span></td>
+                        <td>${b.lokasi}</td>
+                    `;
+                    lowStockTable.appendChild(row);
+                });
+            }
+
+            // All Items Table
+            renderAllBarang(barang, kategori);
+
+            // Search
+            document.getElementById('tableSearch').addEventListener('keyup', function(e) {
+                const query = e.target.value.toLowerCase();
+                const filtered = barang.filter(b => 
+                    b.nama.toLowerCase().includes(query) ||
+                    b.kode.toLowerCase().includes(query) ||
+                    b.lokasi.toLowerCase().includes(query)
+                );
+                renderAllBarang(filtered, kategori);
+            });
+        }
+
+        function renderAllBarang(barang, kategori) {
+            const tbody = document.getElementById('allBarangTable');
+            tbody.innerHTML = '';
+            
+            if (barang.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">Tidak ada data</td></tr>';
+                return;
+            }
+            
+            barang.forEach((b, index) => {
+                const kategoriNama = kategori.find(k => k.id === b.id_kategori)?.nama || '-';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="table-number">${index + 1}</td>
+                    <td><strong>${b.kode}</strong></td>
+                    <td>${b.nama}</td>
+                    <td>${kategoriNama}</td>
+                    <td>${b.jumlah}</td>
+                    <td><span class="status-badge ${b.kondisi === 'Baik' ? 'active' : b.kondisi === 'Rusak' ? 'inactive' : 'low'}">${b.kondisi}</span></td>
+                    <td>${b.lokasi}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>

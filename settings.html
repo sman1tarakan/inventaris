@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Inventaris Barang Sekolah</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header"><h2>🏫 Inventaris</h2></div>
+            <nav class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-section-title">Menu Utama</div>
+                    <a href="dashboard.html" class="menu-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+                    <a href="barang.html" class="menu-item"><i class="fas fa-box"></i><span>Data Barang</span></a>
+                    <a href="kategori.html" class="menu-item"><i class="fas fa-tags"></i><span>Kategori</span></a>
+                    <a href="lokasi.html" class="menu-item"><i class="fas fa-building"></i><span>Lokasi</span></a>
+                    <a href="laporan.html" class="menu-item"><i class="fas fa-chart-bar"></i><span>Laporan</span></a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-section-title">Pengaturan</div>
+                    <a href="users.html" class="menu-item"><i class="fas fa-users"></i><span>Users</span></a>
+                    <a href="log.html" class="menu-item"><i class="fas fa-history"></i><span>Activity Log</span></a>
+                    <a href="settings.html" class="menu-item active"><i class="fas fa-cog"></i><span>Settings</span></a>
+                    <a href="profile.html" class="menu-item"><i class="fas fa-user"></i><span>Profile</span></a>
+                    <a href="#" class="menu-item" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+                </div>
+                <div class="header-right">
+                    <button class="dark-mode-toggle" id="darkModeToggle"><i class="fas fa-moon"></i></button>
+                    <div class="user-menu" id="userDisplay"></div>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Settings</h1>
+                        <div class="breadcrumb"><a href="dashboard.html">Home</a><span>/</span><span>Settings</span></div>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Dark Mode -->
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-moon"></i> Tampilan</h3></div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Dark Mode</label>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                        <input type="checkbox" id="darkModeCheck" onchange="toggleDarkMode()"> Aktifkan tema gelap
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Export/Import -->
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-file-export"></i> Export/Import Data</h3></div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Export Data ke CSV</label>
+                                <button class="btn btn-primary" onclick="exportCSV()">
+                                    <i class="fas fa-download"></i> Download CSV
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label>Import Data dari CSV</label>
+                                <input type="file" id="importFile" accept=".csv" class="form-control" onchange="importCSV()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Backup/Restore -->
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-database"></i> Backup & Restore</h3></div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Backup Data</label>
+                                <button class="btn btn-primary" onclick="backupData()">
+                                    <i class="fas fa-download"></i> Download Backup
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label>Restore Data</label>
+                                <input type="file" id="restoreFile" accept=".json" class="form-control" onchange="restoreData()">
+                            </div>
+                            <div class="form-group" style="margin-top: 20px;">
+                                <label style="color: var(--danger-color);">Reset Data</label>
+                                <button class="btn btn-danger" onclick="resetData()" style="background: var(--danger-color); color: white;">
+                                    <i class="fas fa-trash"></i> Reset Semua Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- About -->
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-info-circle"></i> Tentang Aplikasi</h3></div>
+                        <div class="card-body">
+                            <p><strong>Inventaris Barang Sekolah</strong></p>
+                            <p>Versi: 2.0 Enhanced</p>
+                            <p style="margin-top: 10px; color: var(--gray-500);">
+                                Sistem pengelolaan inventaris barang untuk sekolah. 
+                                Dibangun dengan HTML, CSS, dan JavaScript.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="footer">
+                <p>&copy; 2024 Inventaris Barang Sekolah. All rights reserved.</p>
+            </footer>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal">
+            <div class="modal-body modal-confirm">
+                <div class="icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <h3 id="confirmTitle">Konfirmasi</h3>
+                <p id="confirmMessage">Yakin?</p>
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                    <button class="btn btn-secondary" id="confirmNo">Batal</button>
+                    <button class="btn btn-danger" id="confirmYes" style="background: var(--danger-color); color: white;">Ya</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            requireAuth();
+            document.getElementById('darkModeCheck').checked = App.isDarkMode();
+        });
+
+        function toggleDarkMode() {
+            App.toggleDarkMode();
+            document.getElementById('darkModeCheck').checked = App.isDarkMode();
+        }
+
+        function exportCSV() {
+            App.exportToCSV();
+            App.showAlert('Data diexport ke CSV!', 'success');
+        }
+
+        function importCSV() {
+            const file = document.getElementById('importFile').files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const result = App.importFromCSV(e.target.result);
+                if (result.success) {
+                    App.showAlert(`${result.count} barang diimpor!`, 'success');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    App.showAlert(result.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function backupData() {
+            App.backupData();
+            App.showAlert('Backup data dibuat!', 'success');
+        }
+
+        function restoreData() {
+            const file = document.getElementById('restoreFile').files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const result = App.restoreData(e.target.result);
+                if (result.success) {
+                    App.showAlert('Data direstore!', 'success');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    App.showAlert(result.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetData() {
+            App.confirmDelete('Reset Data', 'SEMUA DATA AKAN DIHAPUS! Ini tidak bisa dibatalkan.', () => {
+                App.resetAllData();
+                App.showAlert('Data direset!', 'success');
+                setTimeout(() => window.location.reload(), 1000);
+            });
+        }
+    </script>
+</body>
+</html>

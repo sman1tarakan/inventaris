@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lokasi/Ruang - Inventaris Barang Sekolah</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>🏫 Inventaris</h2>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-section-title">Menu Utama</div>
+                    <a href="dashboard.html" class="menu-item">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="barang.html" class="menu-item">
+                        <i class="fas fa-box"></i>
+                        <span>Data Barang</span>
+                    </a>
+                    <a href="kategori.html" class="menu-item">
+                        <i class="fas fa-tags"></i>
+                        <span>Kategori</span>
+                    </a>
+                    <a href="lokasi.html" class="menu-item active">
+                        <i class="fas fa-building"></i>
+                        <span>Lokasi/Ruang</span>
+                    </a>
+                    <a href="barang-masuk.html" class="menu-item">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>Barang Masuk</span>
+                    </a>
+                    <a href="barang-keluar.html" class="menu-item">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Barang Keluar</span>
+                    </a>
+                    <a href="laporan.html" class="menu-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Laporan</span>
+                    </a>
+                </div>
+                <div class="menu-section">
+                    <div class="menu-section-title">Pengaturan</div>
+                    <a href="users.html" class="menu-item">
+                        <i class="fas fa-users"></i>
+                        <span>Users</span>
+                    </a>
+                    <a href="log.html" class="menu-item">
+                        <i class="fas fa-history"></i>
+                        <span>Activity Log</span>
+                    </a>
+                    <a href="settings.html" class="menu-item">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                    <a href="profile.html" class="menu-item">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#" class="menu-item" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+                <div class="header-right">
+                    <button class="dark-mode-toggle" id="darkModeToggle" title="Dark Mode">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="user-menu" id="userDisplay"></div>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Lokasi / Ruang</h1>
+                        <div class="breadcrumb">
+                            <a href="dashboard.html">Home</a>
+                            <span>/</span>
+                            <span>Lokasi/Ruang</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="showTambahModal()">
+                        <i class="fas fa-plus"></i> Tambah Lokasi
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Daftar Lokasi</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Lokasi</th>
+                                        <th>Deskripsi</th>
+                                        <th>Jumlah Barang</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lokasiTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="footer">
+                <p>&copy; 2024 Inventaris Barang Sekolah. All rights reserved.</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Modal Tambah/Edit -->
+    <div class="modal-overlay" id="lokasiModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Tambah Lokasi</h3>
+                <button class="modal-close" onclick="hideModal('lokasiModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="lokasiForm">
+                    <input type="hidden" id="lokasiId">
+                    <div class="form-group">
+                        <label>Nama Lokasi <span>*</span></label>
+                        <input type="text" id="lokasiNama" class="form-control" required placeholder="Contoh: Ruang Guru">
+                    </div>
+                    <div class="form-group">
+                        <label>Deskripsi</label>
+                        <textarea id="lokasiDeskripsi" class="form-control" rows="3" placeholder="Deskripsi lokasi"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="hideModal('lokasiModal')">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal">
+            <div class="modal-body modal-confirm">
+                <div class="icon"><i class="fas fa-trash-alt"></i></div>
+                <h3 id="confirmTitle">Hapus</h3>
+                <p id="confirmMessage">Yakin hapus?</p>
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                    <button class="btn btn-secondary" id="confirmNo">Batal</button>
+                    <button class="btn btn-danger" id="confirmYes" style="background: var(--danger-color); color: white;">Ya</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            requireAuth();
+            loadLokasi();
+        });
+
+        function loadLokasi() {
+            const lokasi = App.getAllLokasi();
+            const barang = App.getAllBarang();
+            const tbody = document.getElementById('lokasiTable');
+            
+            tbody.innerHTML = '';
+            
+            if (lokasi.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">Tidak ada data</td></tr>';
+                return;
+            }
+            
+            lokasi.forEach((l, index) => {
+                const jumlahBarang = barang.filter(b => b.lokasi === l.nama).length;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><strong>${l.nama}</strong></td>
+                    <td>${l.deskripsi || '-'}</td>
+                    <td><span class="status-badge ${jumlahBarang > 0 ? 'normal' : 'low'}">${jumlahBarang} barang</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-edit" onclick="editLokasi(${l.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-delete" onclick="deleteLokasi(${l.id})" ${jumlahBarang > 0 ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function showTambahModal() {
+            document.getElementById('modalTitle').textContent = 'Tambah Lokasi';
+            document.getElementById('lokasiId').value = '';
+            document.getElementById('lokasiForm').reset();
+            App.showModal('lokasiModal');
+        }
+
+        function editLokasi(id) {
+            const lokasi = App.getLokasiById(id);
+            if (!lokasi) return;
+            
+            document.getElementById('modalTitle').textContent = 'Edit Lokasi';
+            document.getElementById('lokasiId').value = lokasi.id;
+            document.getElementById('lokasiNama').value = lokasi.nama;
+            document.getElementById('lokasiDeskripsi').value = lokasi.deskripsi || '';
+            App.showModal('lokasiModal');
+        }
+
+        function deleteLokasi(id) {
+            const lokasi = App.getLokasiById(id);
+            if (!lokasi) return;
+            
+            const barang = App.getAllBarang();
+            const jumlahBarang = barang.filter(b => b.lokasi === lokasi.nama).length;
+            
+            if (jumlahBarang > 0) {
+                App.showAlert('Lokasi masih digunakan oleh barang!', 'error');
+                return;
+            }
+            
+            App.confirmDelete('Hapus Lokasi', `Yakin hapus "${lokasi.nama}"?`, () => {
+                App.deleteLokasi(id);
+                loadLokasi();
+                App.showAlert('Lokasi dihapus!', 'success');
+            });
+        }
+
+        document.getElementById('lokasiForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('lokasiId').value;
+            const data = {
+                nama: document.getElementById('lokasiNama').value,
+                deskripsi: document.getElementById('lokasiDeskripsi').value
+            };
+            
+            if (id) {
+                App.updateLokasi(parseInt(id), data);
+                App.showAlert('Lokasi diupdate!', 'success');
+            } else {
+                App.addLokasi(data);
+                App.showAlert('Lokasi ditambahkan!', 'success');
+            }
+            
+            hideModal('lokasiModal');
+            loadLokasi();
+        });
+    </script>
+</body>
+</html>
